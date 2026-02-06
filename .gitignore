@@ -1,0 +1,23 @@
+# Nix build results
+result
+result-*
+
+# direnv
+.direnv/
+
+# nix-shell
+.nix-shell/
+nix-shell-*
+
+# Temporary files
+*.tmp
+*.bak
+*~
+
+# Editor directories
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
