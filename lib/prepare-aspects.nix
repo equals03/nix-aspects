@@ -56,6 +56,21 @@
           then let
             processed-provides =
               process-tree (v.provides or {}) full-path providers;
+            # Children in provides need default includes and classes when missing
+            # (raw attrs from consumer's evaluated provides bypass submodule)
+            is-child = path-prefix != "";
+            needs-default-includes = is-child && !(v ? includes);
+            needs-default-classes = !(v ? classes) || v.classes == null || v.classes == [];
+            extra =
+              lib.optionalAttrs is-child {
+                includes =
+                  if needs-default-includes
+                  then [path-prefix]
+                  else (v.includes or []);
+              }
+              // lib.optionalAttrs (is-child && needs-default-classes) {
+                classes = utils.classes-from-inline v;
+              };
           in {
             inherit name;
             value =
@@ -63,7 +78,8 @@
               // {
                 path = v.path or full-path;
                 provides = processed-provides;
-              };
+              }
+              // extra;
           }
           else null)
         (builtins.attrNames aspects)
@@ -87,11 +103,14 @@
         fn full-args)
       provider-fns);
 in
-  # prepare-aspects :: attrs -> attrs
+  # prepare-aspects :: attrs -> { aspects, providers }
   # Input: raw aspects from config (records, paths, functions).
-  # Output: aspects tree for make-registry (providers excluded, consumers evaluated).
+  # Output: aspects tree for make-registry (providers excluded, consumers evaluated),
+  #         and providers map for resolving nested providers in inline nodes.
   aspects: let
     raw-providers = collect-providers aspects "";
     providers = build-providers-map raw-providers;
-  in
-    process-tree aspects "" providers
+  in {
+    aspects = process-tree aspects "" providers;
+    inherit providers;
+  }

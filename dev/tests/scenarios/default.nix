@@ -17,7 +17,9 @@
     ./resolve
     ./provider
     ./consumer
+    ./consumer-with-provides
     ./provider-in-provider
+    ./provider-with-provides
     ./cyclic-with-provider
   ];
 
