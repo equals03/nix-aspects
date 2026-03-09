@@ -86,7 +86,7 @@
 
       abstract = lib.mkOption {
         type = types.bool;
-        default = false;
+        default = class-names == [];
         description = "If true, this aspect cannot be used directly. Other aspects may include it, but it will not appear in modules or aspects output.";
         example = true;
       };

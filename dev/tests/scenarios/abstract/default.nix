@@ -1,4 +1,5 @@
 # Abstract case: abstract aspects are excluded from resolved output but merge into includers.
+# Also tests that abstract defaults to true when an aspect has no classes.
 {
   pkgs,
   lib,
@@ -6,6 +7,29 @@
   test-utils,
   ...
 }: let
+  # Evaluate aspects config directly to verify abstract default: true when no classes, false when classes exist
+  evaled-aspects = lib.evalModules {
+    modules = [
+      (aspects-lib.withNamespace null)
+      {
+        config.aspects = {
+          no-classes = {
+            description = "Aspect with no classes";
+            includes = [];
+          };
+          with-classes = {
+            description = "Aspect with classes";
+            nixos = {};
+          };
+        };
+      }
+    ];
+    specialArgs = {inherit lib; moduleLocation = "<test>";};
+  };
+  aspects-config = evaled-aspects.config.aspects;
+  abstract-defaults-true-when-no-classes = aspects-config.no-classes.abstract == true;
+  abstract-defaults-false-when-classes = aspects-config.with-classes.abstract == false;
+
   resolved = aspects-lib.eval [
     {
       config.aspects = {
@@ -43,4 +67,9 @@ in {
     test-utils.make-test "abstract"
     (has-auth-path && no-base-path && has-base-config && has-auth-config && base-not-in-paths)
     "Expected abstract base to merge into auth but not appear in resolved output";
+
+  abstract-default =
+    test-utils.make-test "abstract-default"
+    (abstract-defaults-true-when-no-classes && abstract-defaults-false-when-classes)
+    "Expected abstract to default to true when aspect has no classes, false when it has classes";
 }
