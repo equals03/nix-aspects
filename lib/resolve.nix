@@ -50,17 +50,19 @@
           // {
             path = child-path;
             classes = child-classes;
-            includes =
-              lib.unique (
-                (lib.optional (parent-path != "") parent-path)
-                ++ (child.includes or [])
-              );
+            includes = lib.unique (
+              (lib.optional (parent-path != "") parent-path)
+              ++ (child.includes or [])
+            );
           };
         with-child = acc.registry // {${child-path} = child-node;};
         with-descendants =
           if child-node ? provides && child-node.provides != {}
           then process-inline-provides child-path child-node with-child acc.counter providers
-          else {registry = with-child; counter = acc.counter;};
+          else {
+            registry = with-child;
+            counter = acc.counter;
+          };
       in {
         registry = with-descendants.registry;
         counter = with-descendants.counter;
@@ -186,10 +188,12 @@
     if merged == registry
     then registry
     else extend-registry merged providers;
-
 in
   # resolve :: { aspects, providers ? {} } -> { "<path>" = { <class> = module; ... }; ... }
-  {aspects, providers ? {}}: let
+  {
+    aspects,
+    providers ? {},
+  }: let
     registry = extend-registry (make-registry aspects) providers;
 
     resolve-path = path: _node: let
@@ -212,4 +216,9 @@ in
 
     resolved-full = builtins.mapAttrs resolve-path registry;
   in
-    lib.filterAttrs (path: _: !(registry.${path}.abstract or false)) resolved-full
+    lib.filterAttrs (
+      path: _:
+        !(registry.${path}.abstract or false)
+        && !(lib.hasPrefix "__inline__" path)
+    )
+    resolved-full

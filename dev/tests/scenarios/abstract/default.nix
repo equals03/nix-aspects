@@ -24,7 +24,10 @@
         };
       }
     ];
-    specialArgs = {inherit lib; moduleLocation = "<test>";};
+    specialArgs = {
+      inherit lib;
+      moduleLocation = "<test>";
+    };
   };
   aspects-config = evaled-aspects.config.aspects;
   abstract-defaults-true-when-no-classes = aspects-config.no-classes.abstract == true;

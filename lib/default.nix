@@ -136,8 +136,13 @@
     };
   in
     with-resolved-functor (
-      let prepared = prepare-aspects evaled.config.aspects;
-      in resolve {aspects = prepared.aspects; providers = prepared.providers;}
+      let
+        prepared = prepare-aspects evaled.config.aspects;
+      in
+        resolve {
+          aspects = prepared.aspects;
+          providers = prepared.providers;
+        }
     );
 
   withNamespace = namespace: {
@@ -173,11 +178,15 @@
       then "aspects"
       else "${namespace}-aspects";
 
-    resolved =
-      with-resolved-functor (
-        let prepared = prepare-aspects aspects-config;
-        in resolve {aspects = prepared.aspects; providers = prepared.providers;}
-      );
+    resolved = with-resolved-functor (
+      let
+        prepared = prepare-aspects aspects-config;
+      in
+        resolve {
+          aspects = prepared.aspects;
+          providers = prepared.providers;
+        }
+    );
   in {
     inherit options;
     config = {

@@ -42,40 +42,24 @@
     }
   ];
 
-  # Static provides: __inline__0/replicas
-  has-inline-replicas-path = builtins.hasAttr "__inline__0/replicas" resolved;
-  evaled-replicas = lib.evalModules {
-    modules = [test-utils.test-options-module resolved."__inline__0/replicas".nixos];
-    specialArgs = {inherit lib;};
-  };
-  has-db-parent = (evaled-replicas.config.test.db-parent or null) == "prod";
-  has-db-replicas = (evaled-replicas.config.test.db-replicas or null) == "prod-replicas";
-
-  # Provider-in-provides: __inline__1/v2 (nested provider must be invoked with args)
-  has-inline-v2-path = builtins.hasAttr "__inline__1/v2" resolved;
-  evaled-v2 = lib.evalModules {
-    modules = [test-utils.test-options-module resolved."__inline__1/v2".nixos];
-    specialArgs = {inherit lib;};
-  };
-  has-api-parent = (evaled-v2.config.test.api-parent or null) == "staging";
-  has-api-v2 = (evaled-v2.config.test.api-v2 or null) == "staging-v2";
-
+  # Synthetic paths (__inline__*) are hidden from resolved output.
+  # App includes provider results and gets merged config from parent inline nodes.
   has-app-path = builtins.hasAttr "app" resolved;
   evaled-app = lib.evalModules {
     modules = [test-utils.test-options-module resolved.app.nixos];
     specialArgs = {inherit lib;};
   };
   has-app-merged = evaled-app.config.test.app or false;
+  has-db-parent = (evaled-app.config.test.db-parent or null) == "prod";
+  has-api-parent = (evaled-app.config.test.api-parent or null) == "staging";
+  no-synthetic-paths = lib.all (p: !(lib.hasPrefix "__inline__" p)) (builtins.attrNames resolved);
 in {
   provider-with-provides =
     test-utils.make-test "provider-with-provides"
-    (has-inline-replicas-path
+    (has-app-path
+      && has-app-merged
       && has-db-parent
-      && has-db-replicas
-      && has-inline-v2-path
       && has-api-parent
-      && has-api-v2
-      && has-app-path
-      && has-app-merged)
-    "Expected provider's provides (static and nested provider) to be in registry and resolvable";
+      && no-synthetic-paths)
+    "Expected provider's provides to merge into app; synthetic paths hidden";
 }
