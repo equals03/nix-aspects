@@ -59,14 +59,14 @@
             # Children in provides need default includes and classes when missing
             # (raw attrs from consumer's evaluated provides bypass submodule)
             is-child = path-prefix != "";
-            needs-default-includes = is-child && !(v ? includes);
             needs-default-classes = !(v ? classes) || v.classes == null || v.classes == [];
             extra =
               lib.optionalAttrs is-child {
-                includes =
-                  if needs-default-includes
-                  then [path-prefix]
-                  else (v.includes or []);
+                # Parent is always included; explicit includes are merged with it.
+                includes = lib.unique (
+                  [path-prefix]
+                  ++ (v.includes or [])
+                );
               }
               // lib.optionalAttrs (is-child && needs-default-classes) {
                 classes = utils.classes-from-inline v;

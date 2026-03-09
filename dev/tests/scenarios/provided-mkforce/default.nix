@@ -1,4 +1,5 @@
-# Provided case: child uses lib.mkForce on includes to exclude the parent.
+# Provided case: parent is always included for children; mkForce on includes
+# does not exclude the parent (explicit includes are merged with the default).
 {
   pkgs,
   lib,
@@ -14,7 +15,7 @@
           nixos = {test.parent = true;};
           provides = {
             child = {
-              description = "Child aspect (mkForce excludes parent)";
+              description = "Child aspect (parent always included)";
               includes = lib.mkForce [];
               nixos = {test.child = true;};
             };
@@ -34,6 +35,6 @@
 in {
   provided-mkforce =
     test-utils.make-test "provided-mkforce"
-    (has-child-path && !has-parent-config && has-child-config)
-    "Expected 'parent/child' with mkForce includes to exclude parent config";
+    (has-child-path && has-parent-config && has-child-config)
+    "Expected 'parent/child' to always include parent (default merged with explicit includes)";
 }

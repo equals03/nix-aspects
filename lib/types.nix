@@ -80,7 +80,7 @@
       includes = lib.mkOption {
         type = types.listOf (types.either types.str types.attrs);
         default = lib.optionals (parent-path-string != "") [parent-path-string];
-        description = "Other aspects to merge with this one.";
+        description = "Other aspects to merge with this one. For children in provides, the parent is always included and merged with any explicit includes.";
         example = ["auth" "database/replicas"];
       };
 
