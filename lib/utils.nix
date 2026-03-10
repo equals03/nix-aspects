@@ -55,6 +55,7 @@
     then module: module
     else
       module: {...}: {
+        key = path;
         _class = class;
         _file = "${toString moduleLocation}#aspects.${path}.${lib.strings.escapeNixIdentifier class}";
         imports = [module];
